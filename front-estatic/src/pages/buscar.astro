@@ -1,0 +1,51 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Buscar wish por UUID">
+  <h1>Buscar wish por UUID</h1>
+  <form id="form-buscar">
+    <label for="uuid">wishUUID</label>
+    <input id="uuid" name="uuid" required placeholder="p. ej. 09eff126-e870-11f1-842e-4f4f9ba83c4e" />
+    <button type="submit">Buscar</button>
+  </form>
+  <div id="resultado"></div>
+</Layout>
+
+<script>
+  import { obtenerWish } from '../lib/api';
+
+  const form = document.getElementById('form-buscar') as HTMLFormElement;
+  const resultado = document.getElementById('resultado')!;
+
+  async function buscar(uuid: string) {
+    resultado.className = '';
+    resultado.textContent = 'Buscando…';
+    try {
+      const w = await obtenerWish(uuid);
+      resultado.innerHTML = `
+        <div class="card">
+          <strong>${w.name}</strong><br/>
+          <span>${w.wish}</span><br/>
+          <small>wishUUID: ${w.wishUUID}</small>
+        </div>`;
+    } catch (err) {
+      resultado.className = 'error';
+      resultado.textContent = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const uuid = String((form.elements as any).uuid.value).trim();
+    // refleja el uuid en la URL para poder compartir el enlace
+    history.replaceState(null, '', `/buscar?uuid=${encodeURIComponent(uuid)}`);
+    buscar(uuid);
+  });
+
+  // si la página se abre con ?uuid=..., busca automáticamente
+  const inicial = new URLSearchParams(location.search).get('uuid');
+  if (inicial) {
+    (form.elements as any).uuid.value = inicial;
+    buscar(inicial);
+  }
+</script>

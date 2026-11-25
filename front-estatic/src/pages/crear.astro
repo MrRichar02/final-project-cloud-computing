@@ -1,0 +1,43 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Crear wish">
+  <h1>Crear wish</h1>
+  <form id="form-crear">
+    <label for="name">Name</label>
+    <input id="name" name="name" required />
+
+    <label for="wish">Wish</label>
+    <input id="wish" name="wish" required />
+
+    <button type="submit">Crear</button>
+  </form>
+  <p id="msg"></p>
+</Layout>
+
+<script>
+  import { crearWish } from '../lib/api';
+
+  const form = document.getElementById('form-crear') as HTMLFormElement;
+  const msg = document.getElementById('msg')!;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.textContent = '';
+
+    const formData = new FormData(form);
+    const data = {
+      name: String(formData.get('name') ?? '').trim(),
+      wish: String(formData.get('wish') ?? '').trim(),
+    };
+
+    try {
+      const created = await crearWish(data);
+      msg.textContent = `Wish creado con UUID: ${created.wishUUID}`;
+      form.reset();
+    } catch (err) {
+      msg.className = 'error';
+      msg.textContent = err instanceof Error ? err.message : String(err);
+    }
+  });
+</script>

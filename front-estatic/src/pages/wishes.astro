@@ -1,0 +1,39 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Todos los wishes">
+  <h1>Todos los wishes</h1>
+  <div id="lista">Cargando…</div>
+</Layout>
+
+<script>
+  import { listarWishes, type Wish } from '../lib/api';
+
+  const lista = document.getElementById('lista')!;
+
+  function render(items: Wish[]) {
+    if (!items.length) {
+      lista.textContent = 'No hay wishes.';
+      return;
+    }
+    lista.innerHTML = '';
+    for (const w of items) {
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = `
+        <strong>${w.name}</strong><br/>
+        <span>${w.wish}</span><br/>
+        <small>UUID: ${w.wishUUID}</small>
+      `;
+      lista.appendChild(div);
+    }
+  }
+
+  try {
+    const items = await listarWishes(); // GET /wishes → { items: Wish[] }
+    render(items);
+  } catch (err) {
+    lista.className = 'error';
+    lista.textContent = err instanceof Error ? err.message : String(err);
+  }
+</script>
