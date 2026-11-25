@@ -6,7 +6,7 @@ service: python-dynamodb
 stages:
   default:
     params:
-      tableName: "users-table-${sls:stage}"
+      tableName: "wishes-table-${sls:stage}"
 
 plugins:
   - serverless-wsgi
@@ -43,7 +43,7 @@ provider:
           Resource:
             - Fn::GetAtt: [UsersTable, Arn]
   environment:
-    USERS_TABLE: ${param:tableName}
+    WISHES_TABLE: ${param:tableName}
 
 functions:
   api:
@@ -52,9 +52,11 @@ functions:
       - http:
           path: /
           method: ANY
+          cors: true
       - http:
           path: /{proxy+}
           method: ANY
+          cors: true
 
 resources:
   Resources:
@@ -62,10 +64,10 @@ resources:
       Type: AWS::DynamoDB::Table
       Properties:
         AttributeDefinitions:
-          - AttributeName: userId
+          - AttributeName: wishUUID
             AttributeType: S
         KeySchema:
-          - AttributeName: userId
+          - AttributeName: wishUUID
             KeyType: HASH
         ProvisionedThroughput:
           ReadCapacityUnits: 1
