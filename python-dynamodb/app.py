@@ -51,6 +51,8 @@ def create_wish():
     wish_uuid = str(uuid.uuid1())
     name = request.json.get('name')
     wish = request.json.get("wish")
+    if len(name) > 40 or len(wish) > 500:
+        return jsonify({"error": "Name or wish exceed their max length"}), 400
     # if not wish_uuid or not name:
     #     return jsonify({'error': 'Please provide both "wishUUID" and "name"'}), 400
 

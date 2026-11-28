@@ -9,22 +9,193 @@ const { title } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <style>
-      body { font-family: sans-serif; margin: 0; }
-      header { padding: 1rem; border-bottom: 1px solid #ddd; }
-      nav a { margin-right: 1rem; text-decoration: none; color: #555; }
-      nav a:hover { text-decoration: underline; }
-      main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
-      h1 { font-size: 1.4rem; }
-      .card { border: 1px solid #ddd; border-radius: 6px; padding: 0.75rem; margin-bottom: 0.5rem; }
-      .error { color: #b00; }
-      label { display: block; margin: 0.75rem 0 0.25rem; }
-      input { width: 100%; padding: 0.5rem; box-sizing: border-box; }
-      button { margin-top: 1rem; padding: 0.5rem 1rem; cursor: pointer; }
+      :root {
+        color-scheme: dark;
+        --bg: #061a12;
+        --bg-deep: #0a281c;
+        --surface: #0e2c20;
+        --surface-strong: #143a2a;
+        --border: #2a5f46;
+        --text: #eef8f1;
+        --muted: #bfd8c8;
+        --accent: #8be0a8;
+        --accent-bright: #b6f0c9;
+        --accent-ink: #062116;
+        --danger: #ffb3a7;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.55;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 12% 0%, rgba(45, 110, 75, 0.35), transparent 45%),
+          linear-gradient(160deg, var(--bg), var(--bg-deep));
+      }
+
+      .site-header {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        flex-wrap: wrap;
+        padding: 0.85rem clamp(1rem, 4vw, 2.5rem);
+        background: rgba(4, 22, 15, 0.75);
+        border-bottom: 1px solid var(--border);
+      }
+
+      /* El logo vive en el encabezado: nunca se superpone al contenido. */
+      .site-logo {
+        flex: none;
+        height: clamp(3rem, 8vw, 5rem);
+        width: auto;
+        max-width: 6rem;
+        object-fit: contain;
+      }
+
+      .site-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 1rem;
+      }
+
+      .site-nav a {
+        padding: 0.3rem 0.55rem;
+        border-radius: 0.5rem;
+        color: var(--muted);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .site-nav a:hover,
+      .site-nav a:focus-visible {
+        color: var(--accent-bright);
+        background: rgba(139, 224, 168, 0.12);
+        text-decoration: none;
+      }
+
+      main {
+        width: min(100% - 2rem, 52rem);
+        margin: 0 auto;
+        padding: clamp(1.5rem, 4vw, 3rem) 0 4rem;
+      }
+
+      h1 {
+        margin: 0 0 1.25rem;
+        color: var(--accent-bright);
+        font-size: clamp(1.6rem, 4vw, 2.2rem);
+        line-height: 1.2;
+      }
+
+      a { color: var(--accent); }
+      a:hover { color: var(--accent-bright); }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      ul { padding-left: 1.25rem; }
+      li { margin: 0.45rem 0; }
+
+      main > ul {
+        list-style: none;
+        padding: 0;
+      }
+
+      main > ul li {
+        padding: 0.9rem 1rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+      }
+
+      main > ul li::before {
+        content: "→";
+        margin-right: 0.6rem;
+        color: var(--accent);
+      }
+
+      .card {
+        margin-bottom: 0.75rem;
+        padding: 1rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        overflow-wrap: anywhere;
+      }
+
+      .card strong { color: var(--accent-bright); }
+      .card small, small { color: var(--muted); }
+
+      .error {
+        padding: 0.75rem;
+        color: var(--danger);
+        background: rgba(255, 179, 167, 0.08);
+        border: 1px solid rgba(255, 179, 167, 0.35);
+        border-radius: 0.5rem;
+      }
+
+      label {
+        display: block;
+        margin: 1rem 0 0.4rem;
+        font-weight: 600;
+      }
+
+      input,
+      textarea {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        padding: 0.7rem 0.8rem;
+        font: inherit;
+        color: var(--text);
+        background: var(--surface-strong);
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+      }
+
+      input::placeholder,
+      textarea::placeholder { color: #93b7a2; }
+
+      input:focus,
+      textarea:focus {
+        border-color: var(--accent);
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      button {
+        margin-top: 1.25rem;
+        padding: 0.65rem 1.2rem;
+        font: inherit;
+        font-weight: 700;
+        color: var(--accent-ink);
+        background: var(--accent);
+        border: none;
+        border-radius: 0.5rem;
+        cursor: pointer;
+      }
+
+      button:hover,
+      button:focus-visible { background: var(--accent-bright); }
+
+      .message { color: var(--accent-bright); }
+      .message.error { color: var(--danger); }
+
+      @media (max-width: 40rem) {
+        .site-header { justify-content: center; text-align: center; }
+        .site-nav { justify-content: center; }
+      }
     </style>
   </head>
   <body>
-    <header>
-      <nav>
+    <header class="site-header">
+      <img class="site-logo" src="/logosimbolo-vertical.png" alt="Símbolo vertical de la marca" />
+      <nav class="site-nav" aria-label="Navegación principal">
         <a href="/">Inicio</a>
         <a href="/crear">Crear wish</a>
         <a href="/wishes">Listar wishes</a>

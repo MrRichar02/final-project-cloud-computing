@@ -5,36 +5,64 @@ import Layout from '../layouts/Layout.astro';
   <h1>Crear wish</h1>
   <form id="form-crear">
     <label for="name">Name</label>
-    <input id="name" name="name" required />
+    <input id="name" name="name" maxlength="40" required />
 
     <label for="wish">Wish</label>
-    <input id="wish" name="wish" required />
+    <textarea id="wish" name="wish" maxlength="500" rows="4" required></textarea>
+    <small><span id="wish-counter">500</span> caracteres restantes</small>
 
     <button type="submit">Crear</button>
   </form>
-  <p id="msg"></p>
+  <p id="msg" class="message"></p>
 </Layout>
 
 <script>
   import { crearWish } from '../lib/api';
 
+  // Deben coincidir con los límites del backend (Lambda)
+  const NAME_LIMIT = 40;
+  const WISH_LIMIT = 500;
+
   const form = document.getElementById('form-crear') as HTMLFormElement;
   const msg = document.getElementById('msg')!;
+  const nameInput = document.getElementById('name') as HTMLInputElement;
+  const wishInput = document.getElementById('wish') as HTMLTextAreaElement;
+  const wishCounter = document.getElementById('wish-counter')!;
+
+  // Contador + truncado defensivo (por si el maxlength no cubre un paste raro)
+  wishInput.addEventListener('input', () => {
+    if (wishInput.value.length > WISH_LIMIT) {
+      wishInput.value = wishInput.value.slice(0, WISH_LIMIT);
+    }
+    wishCounter.textContent = String(WISH_LIMIT - wishInput.value.length);
+  });
+
+  nameInput.addEventListener('input', () => {
+    if (nameInput.value.length > NAME_LIMIT) {
+      nameInput.value = nameInput.value.slice(0, NAME_LIMIT);
+    }
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     msg.textContent = '';
 
-    const formData = new FormData(form);
-    const data = {
-      name: String(formData.get('name') ?? '').trim(),
-      wish: String(formData.get('wish') ?? '').trim(),
-    };
+    const name = nameInput.value.trim();
+    const wish = wishInput.value.trim();
+
+    // Validación explícita por si algo se escapó (p. ej. trim no reduce length aquí,
+    // pero el truncado de arriba opera antes del trim del backend)
+    if (name.length > NAME_LIMIT || wish.length > WISH_LIMIT) {
+      msg.className = 'error';
+      msg.textContent = `Límites: name ${NAME_LIMIT} caracteres, wish ${WISH_LIMIT} caracteres`;
+      return;
+    }
 
     try {
-      const created = await crearWish(data);
+      const created = await crearWish({ name, wish });
       msg.textContent = `Wish creado con UUID: ${created.wishUUID}`;
       form.reset();
+      wishCounter.textContent = String(WISH_LIMIT);
     } catch (err) {
       msg.className = 'error';
       msg.textContent = err instanceof Error ? err.message : String(err);
