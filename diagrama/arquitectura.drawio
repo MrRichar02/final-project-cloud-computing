@@ -1,0 +1,62 @@
+<mxfile host="app.diagrams.net" agent="OpenCode" version="24.7.17" type="device">
+  <diagram id="arquitectura-cloud" name="Arquitectura">
+    <mxGraphModel dx="1422" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="826" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="u" value="Usuario (navegador)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="50" width="200" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="aws" value="Cuenta AWS única - us-east-1" style="swimlane;html=1;startSize=32;horizontal=1;fillColor=#F5F5F5;strokeColor=#666666;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="170" width="1040" height="470" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s3" value="S3 Bucket&#10;Frontend estático (Astro)&#10;Static website hosting&#10;Bucket policy: lectura pública" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=15;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;fontStyle=1;" vertex="1" parent="aws">
+          <mxGeometry x="20" y="55" width="240" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="api" value="API Gateway REST&#10;stage /dev - CORS habilitado" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=2;fontStyle=1;" vertex="1" parent="aws">
+          <mxGeometry x="330" y="55" width="260" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="lambda" value="Lambda 'api'&#10;Python 3.14 - Flask + serverless-wsgi" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=2;fontStyle=1;" vertex="1" parent="aws">
+          <mxGeometry x="330" y="180" width="260" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="iam" value="IAM Role&#10;permisos mínimos" style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=2;fontStyle=1;" vertex="1" parent="aws">
+          <mxGeometry x="680" y="180" width="240" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="ddb" value="DynamoDB&#10;wishes-table-dev&#10;PK: wishUUID" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=15;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;fontStyle=1;" vertex="1" parent="aws">
+          <mxGeometry x="330" y="320" width="260" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="cw" value="CloudWatch Logs&#10;logs y métricas" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=2;fontStyle=1;" vertex="1" parent="aws">
+          <mxGeometry x="680" y="320" width="240" height="85" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" value="1. GET / (HTTPS)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#6c8ebf;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="u" target="s3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="2. fetch /wishes (HTTPS + CORS)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#6c8ebf;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="u" target="api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="3. ANY /wishes - proxy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#d79b00;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="api" target="lambda">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="4. PutItem / Scan / GetItem" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#82b366;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="lambda" target="ddb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="5. logs y métricas" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;dashed=1;dashPattern=8 8;strokeColor=#9673a6;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="lambda" target="cw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="asume rol" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;dashed=1;dashPattern=8 8;strokeColor=#b85450;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="lambda" target="iam">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="dynamodb: Get / Put / Query / Scan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;dashed=1;dashPattern=8 8;strokeColor=#b85450;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="iam" target="ddb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="logs: CreateLogGroup / PutLogEvents" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;dashed=1;dashPattern=8 8;strokeColor=#b85450;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="iam" target="cw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
