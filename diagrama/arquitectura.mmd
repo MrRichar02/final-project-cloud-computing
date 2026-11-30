@@ -1,0 +1,37 @@
+flowchart TB
+    U["Usuario (navegador)"]
+
+    subgraph AWS["Cuenta AWS única - us-east-1"]
+        subgraph FE["Frontend estático"]
+            S3["S3 Bucket<br/>Frontend estático (Astro)<br/>Static website hosting<br/>Bucket policy: lectura pública"]
+        end
+
+        subgraph BE["Backend serverless"]
+            API["API Gateway REST<br/>stage /dev - CORS habilitado"]
+            LAMBDA["Lambda 'api'<br/>Python 3.14 - Flask + serverless-wsgi"]
+            IAM["IAM Role<br/>permisos mínimos"]
+            DDB[("DynamoDB<br/>wishes-table-dev<br/>PK: wishUUID")]
+            CW["CloudWatch Logs<br/>logs y métricas"]
+        end
+    end
+
+    U -->|"1. GET / (HTTPS)"| S3
+    U -->|"2. fetch /wishes (HTTPS + CORS)"| API
+    API -->|"3. ANY /wishes - proxy"| LAMBDA
+    LAMBDA -->|"4. PutItem / Scan / GetItem"| DDB
+    LAMBDA -.->|"5. logs y métricas"| CW
+    LAMBDA -.->|"asume rol"| IAM
+    IAM -.->|"dynamodb: Get / Put / Query / Scan"| DDB
+    IAM -.->|"logs: CreateLogGroup / PutLogEvents"| CW
+
+    classDef client fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px;
+    classDef storage fill:#d5e8d4,stroke:#82b366,stroke-width:2px;
+    classDef compute fill:#ffe6cc,stroke:#d79b00,stroke-width:2px;
+    classDef iam fill:#f8cecc,stroke:#b85450,stroke-width:2px;
+    classDef monitor fill:#e1d5e7,stroke:#9673a6,stroke-width:2px;
+
+    class U client;
+    class S3,DDB storage;
+    class API,LAMBDA compute;
+    class IAM iam;
+    class CW monitor;
